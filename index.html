@@ -61,14 +61,13 @@ html.plock,body.plock{overflow:hidden}
 /* highlighted key word in headings */
 .hl{font-style:normal;-webkit-text-stroke:0.5px var(--copper-br);text-stroke:0.5px var(--copper-br);
   background-image:linear-gradient(90deg,var(--copper-br),var(--red));
-  background-repeat:no-repeat;background-position:left bottom;background-size:100% 0%;
+  background-repeat:no-repeat;background-position:left bottom;background-size:100% calc(var(--f,1)*100%);
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
-  transition:background-size 2.6s cubic-bezier(.33,0,.2,1)}
-.hl.fillin{background-size:100% 100%}
+  transition:background-size .14s linear}
 .hero h1 .hl{-webkit-text-stroke-width:0.7px;text-stroke-width:0.7px}
 .band.paper .hl{-webkit-text-stroke-color:var(--gold-ink);text-stroke-color:var(--gold-ink);
   background-image:linear-gradient(90deg,var(--gold-ink),var(--red))}
-@media(prefers-reduced-motion:reduce){.hl{transition:none;background-size:100% 100%}}
+@media(prefers-reduced-motion:reduce){.hl{transition:none;background-size:100% 100%!important}}
 /* card icons */
 .cardicon{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;margin-bottom:16px;
   background:rgba(201,154,60,.13);color:var(--copper-br)}
@@ -2049,14 +2048,25 @@ function hlHeadings(){
     words[bi]='<em class="hl">'+words[bi]+'</em>';
     h.innerHTML=words.join(' ');
   });
-  const RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hls=[...document.querySelectorAll('.hl')].filter(el=>!el.dataset.f);
-  hls.forEach(el=>el.dataset.f='1');
-  if(RM||!('IntersectionObserver'in window)){hls.forEach(el=>el.classList.add('fillin'));return;}
-  const io=new IntersectionObserver((es)=>{es.forEach(en=>{if(en.isIntersecting){
-    setTimeout(()=>en.target.classList.add('fillin'),180);io.unobserve(en.target);}});},{threshold:.5});
-  hls.forEach(el=>io.observe(el));
+  hlMeasure();
 }
+/* istaknute reči u naslovima: skrol nadole ih prazni, skrol nagore ih puni */
+const HLS={raf:0,bound:false,RM:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches};
+function hlMeasure(){
+  HLS.raf=0;
+  const els=document.querySelectorAll('.hl'); if(!els.length)return;
+  const vh=window.innerHeight,sy=window.scrollY||document.documentElement.scrollTop||0;
+  els.forEach(el=>{
+    if(HLS.RM){el.style.setProperty('--f','1');return;}
+    const r=el.getBoundingClientRect();
+    const y0=r.top+sy+r.height/2;               /* sredina reči u dokumentu */
+    const s0=Math.max(0,y0-vh*.55);               /* odavde počinje pražnjenje */
+    const f=1-Math.min(1,Math.max(0,(sy-s0)/(vh*.42)));
+    el.style.setProperty('--f',f.toFixed(3));
+  });
+}
+function hlKick(){if(!HLS.raf)HLS.raf=requestAnimationFrame(hlMeasure);}
+if(!HLS.bound){HLS.bound=true;window.addEventListener('scroll',hlKick,{passive:true});window.addEventListener('resize',hlKick);}
 const CTA={band:null,gw:null,cl:null,cur:1,target:1,raf:0,RM:false};
 function ctaMeasure(){
   const b=CTA.band; if(!b||!b.isConnected)return;
