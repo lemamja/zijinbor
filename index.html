@@ -2162,16 +2162,17 @@ window.addEventListener('scroll',()=>{const h=document.documentElement;
   var root=document.documentElement,body=document.body;
   var hl=pl.querySelector('.pl-half.l'),hr=pl.querySelector('.pl-half.r'),hint=pl.querySelector('.pl-hint');
   var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var t0=Date.now(),loaded=document.readyState==='complete',ready=false,finished=false,raf=0,target=0,cur=0,heroOn=false,ty=0;
+  var t0=Date.now(),loaded=document.readyState==='complete',ready=false,finished=false,raf=0,target=0,cur=0,heroOn=false,ty=0,carry=0,touching=false;
   hint.firstChild.textContent=t('pl_hint');
   root.classList.add('plock');body.classList.add('plock','pl-hold');
   function release(){heroOn=true;body.classList.remove('pl-hold');}
   function finish(fade){
     if(finished)return;finished=true;cancelAnimationFrame(raf);
     root.classList.remove('plock');body.classList.remove('plock');release();
-    window.scrollTo(0,0);
+    window.scrollTo({top:Math.max(0,Math.round(carry)),behavior:'instant'});
     if(fade){pl.classList.add('done');}else{pl.classList.add('gone');}
-    ['wheel','touchstart','touchmove','keydown'].forEach(function(ev){(ev==='keydown'?window:pl).removeEventListener(ev,handlers[ev]);});
+    ['wheel','keydown'].forEach(function(ev){(ev==='keydown'?window:pl).removeEventListener(ev,handlers[ev]);});
+    if(!touching){pl.removeEventListener('touchstart',handlers.touchstart);pl.removeEventListener('touchmove',handlers.touchmove);}
   }
   function apply(p){
     var x=(p*72).toFixed(3);
@@ -2180,22 +2181,29 @@ window.addEventListener('scroll',()=>{const h=document.documentElement;
     if(!heroOn&&p>.06)release();
   }
   function loop(){
-    cur+=(target-cur)*.14;
-    if(Math.abs(target-cur)<.0008)cur=target;
+    cur+=(target-cur)*(target>=1?.38:.16);
+    if(Math.abs(target-cur)<.0008||(target>=1&&cur>.985))cur=target;
     apply(cur);
     if(cur>=1){finish(false);return;}
     raf=(cur!==target)?requestAnimationFrame(loop):0;
   }
-  function add(d){
+  function add(d,px){
     if(!ready||finished)return;
-    target=Math.min(1,Math.max(0,target+d));
+    var nt=target+d;
+    if(nt>1&&d>0&&px)carry+=px*((nt-1)/d);   /* višak pokreta prenosi se na skrol stranice */
+    target=Math.min(1,Math.max(0,nt));
     if(target>.97)target=1;
     if(!raf)raf=requestAnimationFrame(loop);
   }
   var handlers={
-    wheel:function(e){e.preventDefault();var dy=e.deltaMode===1?e.deltaY*16:e.deltaY;add(dy/Math.max(700,innerHeight*1.1));},
-    touchstart:function(e){ty=e.touches[0].clientY;},
-    touchmove:function(e){e.preventDefault();var y=e.touches[0].clientY;add((ty-y)/(innerHeight*.9));ty=y;},
+    wheel:function(e){e.preventDefault();var dy=e.deltaMode===1?e.deltaY*16:e.deltaY;add(dy/Math.max(700,innerHeight*1.1),dy);},
+    touchstart:function(e){ty=e.touches[0].clientY;touching=true;},
+    touchmove:function(e){
+      var y=e.touches[0].clientY;
+      if(finished){ /* gest je počeo na uvodnoj strani: nastavi da skroluješ stranicu */
+        window.scrollBy({top:ty-y,behavior:'instant'});ty=y;return;}
+      e.preventDefault();add((ty-y)/(innerHeight*.9),ty-y);ty=y;},
+    touchend:function(){touching=false;if(finished){pl.removeEventListener('touchstart',handlers.touchstart);pl.removeEventListener('touchmove',handlers.touchmove);pl.removeEventListener('touchend',handlers.touchend);pl.removeEventListener('touchcancel',handlers.touchend);}},
     keydown:function(e){
       var k=e.key;
       if(k==='ArrowDown'||k==='PageDown'||k===' '||k==='Spacebar'){e.preventDefault();add(.22);}
@@ -2206,6 +2214,8 @@ window.addEventListener('scroll',()=>{const h=document.documentElement;
   pl.addEventListener('wheel',handlers.wheel,{passive:false});
   pl.addEventListener('touchstart',handlers.touchstart,{passive:true});
   pl.addEventListener('touchmove',handlers.touchmove,{passive:false});
+  pl.addEventListener('touchend',handlers.touchend,{passive:true});
+  pl.addEventListener('touchcancel',handlers.touchend,{passive:true});
   window.addEventListener('keydown',handlers.keydown);
   hint.addEventListener('click',function(){add(1);});
   window.addEventListener('load',function(){loaded=true;});
