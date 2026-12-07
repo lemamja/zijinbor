@@ -6,6 +6,7 @@
 <title>Serbia Zijin Copper, Redizajn (prototip)</title>
 <meta name="description" content="Predlog redizajna sajta Serbia Zijin Copper DOO, rudarsko-topioničarski kompleks bakra u Boru.">
 <meta name="theme-color" content="#0B0B0C">
+<link rel="preload" href="assets/emblem.svg" as="image" type="image/svg+xml">
 <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
@@ -46,7 +47,7 @@ img{max-width:100%}
 .pl-half.r{-webkit-clip-path:url(#plClipR);clip-path:url(#plClipR)}
 .pl-hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;
   align-items:center;gap:10px;background:none;border:0;cursor:pointer;color:rgba(255,255,255,.78);
-  font-family:var(--fb);font-size:13.5px;letter-spacing:.02em;opacity:0;transition:opacity .8s ease;
+  font-family:var(--fb);font-size:13.5px;letter-spacing:.02em;opacity:0;transition:opacity .35s ease;
   background:#0B0B0C;padding:10px 18px 0;border-radius:10px}
 .pl-hint.show{opacity:1}
 .pl-hint i{display:block;position:relative;overflow:hidden;width:1px;height:40px;background:rgba(255,255,255,.22)}
@@ -2092,13 +2093,14 @@ window.addEventListener('scroll',()=>{const h=document.documentElement;
   window.addEventListener('keydown',handlers.keydown);
   hint.addEventListener('click',function(){add(1);});
   window.addEventListener('load',function(){loaded=true;});
-  (function tryReady(){
-    if(ready)return;var el=Date.now()-t0;
-    if((loaded&&el>=900)||el>=3500){
-      ready=true;
-      if(RM){setTimeout(function(){finish(true);},700);}else{hint.classList.add('show');}
-    }else setTimeout(tryReady,150);
-  })();
+  /* spremno čim je amblem učitan (ne čekamo video i fotografije) */
+  var emb=pl.querySelector('.pl-logo img');
+  function go(){
+    if(ready)return;ready=true;
+    if(RM){setTimeout(function(){finish(true);},400);}else{hint.classList.add('show');}
+  }
+  if(!emb||emb.complete){go();}
+  else{emb.addEventListener('load',go);emb.addEventListener('error',go);setTimeout(go,700);}
 })();
 /* init */
 document.getElementById('pnote').innerHTML='<b>Prototip redizajna</b>, predlog novog izgleda sajta zijinbor.com (nije zvanična stranica)';
