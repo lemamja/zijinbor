@@ -137,7 +137,7 @@ window.Scena = {
       const na = mis.ima && !tiho ? 1 : 0; U.uLA.value = lerp(U.uLA.value, A.k * na, .08); U.uLB.value = lerp(U.uLB.value, B.k * na, .08);
       mis.x = lerp(mis.x, mis.tx, .05); mis.y = lerp(mis.y, mis.ty, .05);
       const poz = j => lerp(lerp(A.m[j], A.d[j], k), lerp(B.m[j], B.d[j], k), e), ci = j => lerp(A.c[j], B.c[j], e);
-      const px = poz(0), py = poz(1), pz = poz(2), sw = tiho ? 0 : Math.sin(vreme * .16) * .07 + mis.x * .07, cs = Math.cos(sw), sn = Math.sin(sw);
+      const px = poz(0), py = poz(1), pz = poz(2), sw = tiho ? 0 : Math.sin(vreme * .16) * .07 + mis.x * .07 + (s.r || 0), cs = Math.cos(sw), sn = Math.sin(sw);
       cam.position.set(px * cs + pz * sn, py + (tiho ? 0 : -mis.y * .5), pz * cs - px * sn); cam.lookAt(ci(0), ci(1), ci(2));
       const ox = lerp(0, -.2, k), oy = lerp(.17, .02, k); cam.setViewOffset(w, h, ox * w, oy * h, w, h);
       sc.environmentIntensity = lerp(A.e, B.e, e); L1.intensity = lerp(A.s, B.s, e); L2.intensity = lerp(A.l, B.l, e);
