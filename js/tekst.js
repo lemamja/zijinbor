@@ -69,7 +69,7 @@ const FORME = {
   tema: ['O čemu se radi', 'What is it about', '事由'], temaK: [['Opšte pitanje', 'General question', '综合咨询'], ['Dobavljači', 'Suppliers', '供应商'], ['Mediji', 'Media', '媒体']], temaZ: [['Životna sredina', 'Environment', '环境'], ['Rad i zaposleni', 'Work and employees', '工作与员工'], ['Zajednica', 'Community', '社区'], ['Predlog', 'Suggestion', '建议']],
   spremi: ['Pripremite poruku', 'Prepare the message', '生成邮件'], spremiP: ['Pripremite prijavu', 'Prepare the application', '生成应聘邮件'], got: ['Poruka je spremna, ali još nije poslata', 'Your message is ready, but not sent yet', '邮件已生成，尚未发送'], otv: ['Otvorite u imejlu', 'Open in email', '在邮箱中打开'], kop: ['Kopirajte tekst', 'Copy the text', '复制文本'], kopD: ['Kopirano', 'Copied', '已复制'], kopN: ['Označite tekst i kopirajte ga.', 'Select the text and copy it.', '请选中文本后复制。'],
   pril: ['Fajl ne može sam da se doda. Priložite ga u imejlu pre slanja: ', 'The file cannot be attached automatically. Attach it in the email before sending: ', '文件无法自动附加，请在发送前手动添加附件：'], ka: ['Primalac', 'Recipient', '收件人'],
-  kart: ['Prijava za posao', 'Job application', '求职申请'], kartI: ['Vaše ime', 'Your name', '您的姓名'], kartM: ['Majdanpek', 'Majdanpek', '马伊丹佩克'],
+  kart: ['Prijava za posao', 'Job application', '求职申请'],
   nota: ['Ovaj sajt ništa ne šalje i ne čuva. Vi šaljete poruku iz svog imejla.', 'This site sends and stores nothing. You send the message from your own email.', '本网站不发送也不保存任何信息，邮件由您自己的邮箱发出。'], anon: ['Imejl otkriva vašu adresu. Ako želite da ostanete anonimni, koristite zvanični sajt kompanije.', 'An email shows your address. To stay anonymous, use the official company website.', '电子邮件会显示您的地址。如需匿名，请使用公司官方网站。']
 };
 const POC = {

@@ -36,7 +36,7 @@ const B = {
   K: () => `<section class="d"><div class="kom"><button data-s="-1" aria-label="${t(F.pret)}">←</button><span aria-live="polite">1 / 16</span><button data-s="1" aria-label="${t(F.sled)}">→</button></div><div class="cit" tabindex="0" role="group" aria-label="Kolektiv 2395">${Array.from({ length: 16 }, (_, i) => `<button data-p="${i + 1}" aria-label="${t(F.uvec)} ${i + 1}"><img src="${U(`kolektiv/p${String(i + 1).padStart(2, '0')}.webp`)}" alt="" loading="${i ? 'lazy' : 'eager'}"></button>`).join('')}</div></section>`,
   O: (v, h, m) => {
     const posao = v === 'posao', zalba = v === 'zalba', op = ` <small>${t(FORME.ops)}</small>`, izb = (n, l, naslov) => `<fieldset><legend>${t(naslov)}</legend><div class="cip">${l.map((x, i) => `<label for="f-${n}-${i}"><input type="radio" id="f-${n}-${i}" name="${n}" value="${t(x)}"${i ? '' : ' checked'}><span>${t(x)}</span></label>`).join('')}</div></fieldset>`;
-    return `<section class="d top fo"><div class="fl"><div><h2>${t(h)}</h2><p class="uv">${t(FORME.nota)}</p>${zalba ? `<p class="uv">${t(FORME.anon)} <a href="https://zijinbor.com" target="_blank" rel="noopener">zijinbor.com</a></p>` : ''}${posao ? `<div class="kart" aria-hidden="true"><div><img src="${U('slike/emblem.svg')}" alt=""><span>${t(FORME.kart)}<small>${t(UI.oznaka)}</small></span></div><b data-ime>${t(FORME.kartI)}</b><p data-posao></p><p data-isk></p><p data-cv>CV: -</p></div>` : ''}</div>
+    return `<section class="d top fo"><div class="fl"><div><h2>${t(h)}</h2><p class="uv">${t(FORME.nota)}</p>${zalba ? `<p class="uv">${t(FORME.anon)} <a href="https://zijinbor.com" target="_blank" rel="noopener">zijinbor.com</a></p>` : ''}</div>
     <form data-m="${m}" data-v="${v}">${posao ? izb('posao', STR.poslovi.d[0][2].map(x => x[0]), F.posao) : izb('tema', zalba ? FORME.temaZ : FORME.temaK, FORME.tema)}
     <div class="dva"><label for="f-ime"><span>${t(F.ime)}${zalba ? op : ''}</span><input id="f-ime" name="ime" autocomplete="name"${zalba ? '' : ' required'}></label><label for="f-tel"><span>${t(FORME.tel)}${op}</span><input id="f-tel" name="tel" type="tel" autocomplete="tel"></label></div>
     ${posao ? izb('isk', FORME.iskO, FORME.isk) : ''}<label for="f-poruka">${t(posao ? F.isk : F.por)}<textarea id="f-poruka" name="poruka" required></textarea></label>
@@ -79,7 +79,7 @@ function prikazi(naVrh = true) {
   const h = location.hash.slice(1), v = /^vest-(\d+)$/.exec(h); ruta = STR[h] ? h : v && VESTI[v[1] - 1] ? h : 'pocetna';
   $('main').innerHTML = ruta === 'pocetna' ? pocetna() : STR[ruta] ? strana(ruta) : vest(v[1] - 1);
   document.title = ruta === 'pocetna' ? 'Serbia Zijin Copper: ' + t(UI.oznaka) : (STR[ruta] ? ime(ruta) : t(VESTI[v[1] - 1].h)) + ' | Serbia Zijin Copper';
-  koraci = $$('.korak'); rudEl = $('.rud'); zatvori(); if (naVrh) scrollTo(0, 0); cv = null; ozivi(); videi(); meri(); if (ruta === 'kolektiv') citac(); kartaPrijave();
+  koraci = $$('.korak'); rudEl = $('.rud'); zatvori(); if (naVrh) scrollTo(0, 0); cv = null; ozivi(); videi(); meri(); if (ruta === 'kolektiv') citac();
 }
 const zatvori = () => { $$('.g').forEach(g => { g.classList.remove('o'); $('button', g).setAttribute('aria-expanded', false); }); $('#pun').classList.remove('o'); document.body.style.overflow = ''; const b = $('#ham'); b.setAttribute('aria-expanded', false); b.textContent = t(UI.meni); };
 
@@ -155,8 +155,7 @@ document.addEventListener('click', e => {
 });
 /* forme: pripremaju poruku koju posetilac sam šalje iz svog imejla */
 let cv = null;
-const kartaPrijave = () => { const f = $('form[data-v=posao]'); if (!f) return; $('[data-ime]').textContent = f.ime.value || t(FORME.kartI); $('[data-posao]').textContent = f.posao.value; $('[data-isk]').textContent = t(FORME.kartM) + ', ' + f.isk.value.toLowerCase(); $('[data-cv]').textContent = 'CV: ' + (cv ? cv.name : '-'); };
-const uzmiCv = d => { const ok = d && /\.(pdf|docx?)$/i.test(d.name) && d.size <= 10485760; $('.gre').textContent = d && !ok ? t(FORME.cvG) : ''; cv = ok ? d : null; $('.spust').hidden = !!cv; $('.izab').hidden = !cv; if (cv) $('.izab strong').textContent = `${cv.name} (${cv.size < 1e6 ? Math.max(1, Math.round(cv.size / 1024)) + ' KB' : kaBroj((cv.size / 1048576).toFixed(1)) + ' MB'})`; else $('#f-cv').value = ''; kartaPrijave(); };
+const uzmiCv = d => { const ok = d && /\.(pdf|docx?)$/i.test(d.name) && d.size <= 10485760; $('.gre').textContent = d && !ok ? t(FORME.cvG) : ''; cv = ok ? d : null; $('.spust').hidden = !!cv; $('.izab').hidden = !cv; if (cv) $('.izab strong').textContent = `${cv.name} (${cv.size < 1e6 ? Math.max(1, Math.round(cv.size / 1024)) + ' KB' : kaBroj((cv.size / 1048576).toFixed(1)) + ' MB'})`; else $('#f-cv').value = ''; };
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, red = [], p = f.dataset.v === 'posao', d = (n, v) => v && red.push(`${t(n)}: ${v}`), tema = (p ? f.posao : f.tema).value;
   d(p ? F.posao : FORME.tema, tema); d(F.ime, f.ime.value.trim()); d(FORME.tel, f.tel.value.trim()); if (p) d(FORME.isk, f.isk.value); const x = red.join('\n') + '\n\n' + f.poruka.value.trim(), g = $('.got', f);
@@ -164,10 +163,9 @@ document.addEventListener('submit', e => {
   $('pre', g).textContent = x; if (p && cv) $('.pril', g).textContent = t(FORME.pril) + cv.name; $('a', g).href = `mailto:${f.dataset.m}?subject=${encodeURIComponent((p ? t(FORME.kart) + ': ' : '') + tema)}&body=${encodeURIComponent(x)}`;
   g.hidden = false; g.focus({ preventScroll: true }); g.scrollIntoView({ block: 'center', behavior: tiho ? 'auto' : 'smooth' });
 });
-document.addEventListener('input', e => { if (e.target.form && e.target.type !== 'file') { kartaPrijave(); $('.got').hidden = true; } });
+document.addEventListener('input', e => { if (e.target.form && e.target.type !== 'file') $('.got').hidden = true; });
 document.addEventListener('change', e => { if (e.target.id === 'f-cv' && e.target.files[0]) uzmiCv(e.target.files[0]); });
 for (const n of ['dragover', 'dragleave', 'drop']) document.addEventListener(n, e => { const z = $('.spust'); if (!z) return; e.preventDefault(); z.classList.toggle('nad', n === 'dragover' && z.contains(e.target)); if (n === 'drop' && z.contains(e.target) && e.dataTransfer.files[0]) uzmiCv(e.dataTransfer.files[0]); });
-document.addEventListener('pointermove', e => { const k = $('.kart'); if (k && !tiho && e.pointerType === 'mouse') { const q = k.getBoundingClientRect(); k.style.transform = `rotateY(${Math.max(-16, Math.min(16, (e.clientX - q.left - q.width / 2) / 36))}deg) rotateX(${Math.max(-12, Math.min(12, -(e.clientY - q.top - q.height / 2) / 36))}deg)`; } }, { passive: true });
 
 /* 350 kamenova: skrol ih ruši dok ne ostane bakar */
 const KAM = Array.from({ length: 350 }, (_, i) => { const n = Math.sin(i * 91.7) * 43758.5, q = n - Math.floor(n), m = Math.sin(i * 47.3) * 9631.3; return { q, o: m - Math.floor(m) }; }), CUI = 162;
@@ -187,7 +185,7 @@ function broji(b) {
   const c = b.textContent, m = /\d[\d.,]*\d|\d/.exec(c); if (!m) return; const o = m[0], cif = o.replace(/\D/g, ''), mali = cif.length < 5, t0 = performance.now(); b.setAttribute('aria-label', c); b.style.minWidth = b.offsetWidth + 'px';
   const kor = n => { const k = Math.min(1, (n - t0) / 1500), v = String(Math.round(+cif * (1 - Math.pow(1 - k, 4)))).padStart(mali ? cif.length : 1, '0'); let r = '', i = v.length - 1; for (let j = o.length - 1; j >= 0 && i >= 0; j--) r = (/\d/.test(o[j]) ? v[i--] : o[j]) + r; b.textContent = k < 1 ? c.replace(o, r) : c; if (k < 1 && b.isConnected) requestAnimationFrame(kor); }; requestAnimationFrame(kor);
 }
-function ozivi() { if (!posm) return; posm.disconnect(); $$('.d>h2,.d>.uv,.vl>a,.red>li,.lin>li,.br>div,.brm>div,.dvo>*,.tk>*,.cta>*,.stu>a,.vlas,figure,blockquote,.zel>div,.pit>details,.kart').forEach((e, i) => { e.classList.add('x'); const r = [...e.parentNode.children].indexOf(e) % 4; e.style.transitionDelay = r * 80 + 'ms'; posm.observe(e); }); }
+function ozivi() { if (!posm) return; posm.disconnect(); $$('.d>h2,.d>.uv,.vl>a,.red>li,.lin>li,.br>div,.brm>div,.dvo>*,.tk>*,.cta>*,.stu>a,.vlas,figure,blockquote,.zel>div,.pit>details').forEach((e, i) => { e.classList.add('x'); const r = [...e.parentNode.children].indexOf(e) % 4; e.style.transitionDelay = r * 80 + 'ms'; posm.observe(e); }); }
 addEventListener('keydown', e => { if (e.key === 'Escape') zatvori(); });
 addEventListener('hashchange', () => { if (location.hash !== '#sadrzaj') { prikazi(); $('main').focus({ preventScroll: true }); } });
 addEventListener('scroll', skrol, { passive: true }); addEventListener('resize', () => { if (Math.abs(innerHeight - vis) > 130 || !koraci[0] || koraci[0].offsetHeight !== visKor) meri(); });
