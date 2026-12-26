@@ -44,7 +44,7 @@ const B = {
     <button class="dug vel">${t(posao ? FORME.spremiP : FORME.spremi)}</button><div class="got" tabindex="-1" hidden></div></form></div></section>`; },
   X: () => `<section class="d"><div class="map">${MENI.map(m => `<div><h2>${t(m[0])}</h2>${m[1].map(x => `<a href="#${x}">${ime(x)}</a>`).join('')}</div>`).join('')}</div></section>`
 };
-const PUSTI = ['Pustite video', 'Play video', '播放视频'], video = () => `<video src="${U('slike/priroda.mp4')}" poster="${U('slike/priroda.jpg')}" muted loop playsinline preload="metadata"></video><button class="pusti" hidden>${t(PUSTI)}</button>`;
+const PUSTI = ['Pustite video', 'Play video', '播放视频'], PAUZA = ['Zaustavite video', 'Pause video', '暂停视频'], video = () => `<video src="${U('slike/priroda.mp4')}" poster="${U('slike/priroda.jpg')}" muted loop playsinline preload="metadata"></video><img alt="" hidden><button class="pusti" type="button"></button>`;
 
 let ruta = '', rud = -1, koraci = [], rudEl = null, vis = 0;
 const redosled = MENI.flatMap(m => m[1]);
@@ -114,16 +114,18 @@ Scena.koji = now => {
   else if (cilj !== an.b && (gotovo || !zelja.skrol)) an = { a: gotovo || (now - an.t) / TR > .5 ? an.b : an.a, b: cilj, t: now };
   return { a: an.a, b: an.b, m: Math.min(1, (now - an.t) / TR), r: zelja.r || 0 };
 };
-/* video kreće čim uđe u ekran; ako ga telefon odbije, pojavi se dugme, a prvi dodir ga ponovo pokreće */
+/* video kreće sam čim uđe u ekran; ako ga telefon blokira (štednja baterije), menja ga pokretna slika. Pauza je uvek u uglu. */
 let vidp = null;
 function videi() {
-  if (vidp) vidp.disconnect(); const l = $$('.zel video'); if (!l.length) return;
-  const pusti = v => { v.muted = true; v.defaultMuted = true; const p = v.play(); if (p) p.then(() => v.nextElementSibling.hidden = true, e => { if (e.name !== 'AbortError') v.nextElementSibling.hidden = false; }); };
-  l.forEach(v => { v.nextElementSibling.onclick = () => { v.dataset.rucno = 1; pusti(v); }; if (tiho) v.nextElementSibling.hidden = false; });
-  vidp = new IntersectionObserver(x => x.forEach(({ target: v, isIntersecting: o }) => { v.dataset.u = o ? 1 : ''; if (!o) v.pause(); else if (!tiho || v.dataset.rucno) pusti(v); }), { rootMargin: '200px 0px' }); l.forEach(v => vidp.observe(v));
-  videi.jos = () => l.forEach(v => v.isConnected && v.dataset.u && v.paused && !tiho && pusti(v));
+  if (vidp) vidp.disconnect(); const z = $('.zel'); if (!z) return; const v = $('video', z), i = $('img', z), d = $('.pusti', z); let stoji = false, blok = false, vidi = false;
+  const dugme = () => { d.textContent = stoji ? '▶' : '❚❚'; d.setAttribute('aria-label', t(stoji ? PUSTI : PAUZA)); };
+  const kreni = () => {
+    if (stoji || !vidi) return; if (blok) { i.hidden = false; if (!/webp/.test(i.src)) i.src = U('slike/priroda.webp'); return; }
+    v.muted = v.defaultMuted = true; const p = v.play(); if (p) p.catch(e => { if (e.name !== 'AbortError') { blok = true; kreni(); } });
+  };
+  d.onclick = () => { stoji = !stoji; dugme(); if (!stoji) kreni(); else if (blok) i.src = U('slike/priroda.jpg'); else v.pause(); }; dugme();
+  vidp = new IntersectionObserver(([x]) => { vidi = x.isIntersecting; if (vidi) kreni(); else if (!blok) v.pause(); }, { rootMargin: '150px 0px' }); vidp.observe(z);
 }
-addEventListener('touchend', () => videi.jos && videi.jos(), { passive: true });
 Scena.oznake = p => { const o = $('.ozn'); if (!o) return; const q = rudEl.getBoundingClientRect(), uz = innerWidth < 760, v = !!p && (uz ? q.top > -90 && q.top < innerHeight * .3 : q.top < innerHeight * .3 && q.bottom > innerHeight * .75); o.classList.toggle('v', v); if (v) [...o.children].forEach((e, i) => { e.style.transform = `translate(${p[i][0].toFixed(1)}px,${p[i][1].toFixed(1)}px)`; e.classList.toggle('iz', i === rud); e.hidden = p[i][1] < (uz ? 118 : 134) || p[i][1] > innerHeight * (uz ? .56 : .97) || p[i][0] < (uz ? 10 : 520) || p[i][0] > innerWidth - 20; }); };
 function pretraga() { const z = bezKv($('#f-pit').value.trim()), g = $('[data-pg][aria-pressed=true]').dataset.pg; let n = 0; $$('.pit details').forEach(d => { d.hidden = (g && d.dataset.g !== g) || !bezKv(d.textContent).includes(z); if (!d.hidden) n++; }); $('.nemap').hidden = !!n; }
 document.addEventListener('input', e => { if (e.target.id === 'f-pit') pretraga(); });
