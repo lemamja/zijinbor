@@ -12,14 +12,15 @@ const slika = (s, a = '') => `<img src="${U(`slike/${s}.jpg`)}" alt="${a}" loadi
 const kartica = (v, g) => { const n = VESTI.indexOf(v) + 1; return `<a class="${g ? 'gl' : 'ka'}" href="#vest-${n}"><div class="ok">${slika('vesti/' + n)}</div><div><span class="sit">${t(VK[v.k])}</span><strong>${t(v.h)}</strong>${g ? `<p>${t(v.p[0])}</p>` : ''}</div></a>`; };
 const vesti = (L, g = true) => `<div class="vl">${L.map((v, i) => kartica(v, g && !i)).join('')}</div>`;
 
-function karta() {
-  const M = [['majdanpek', 21.94, 44.42, 1], ['cerovo', 22.02, 44.165, 0], ['veliki-krivelj', 22.1, 44.13, 1], ['jama', 22.085, 44.085, 0], ['tir', 22.115, 44.07, 1]];
-  const X = l => 120 + (l - 21.88) * 80 * 13, Y = s => 60 + (44.44 - s) * 111 * 13;
-  return `<svg viewBox="0 0 560 640" role="group" aria-label="${t(F.karta)}">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M-20 ${80 + i * 80}C120 ${30 + i * 84} 190 ${150 + i * 70} 330 ${70 + i * 82}S500 ${120 + i * 76} 600 ${60 + i * 84}" fill="none" stroke="#17201e" stroke-opacity=".1"/>`).join('')}
-  ${M.map(([id, l, s, d]) => `<a href="#${id}"><circle cx="${X(l)}" cy="${Y(s)}" r="22" fill="transparent"/><circle cx="${X(l)}" cy="${Y(s)}" r="9" fill="#a8451c" stroke="#fff" stroke-width="2"/><text x="${X(l) + (d ? 18 : -18)}" y="${Y(s) + 5}" text-anchor="${d ? 'start' : 'end'}">${id === 'tir' ? 'TIR' : ime(id).split(/[（(]/)[0]}</text></a>`).join('')}
-  <path d="M30 604h130" stroke="#17201e" stroke-width="3"/><text x="30" y="594">10 km</text></svg>`;
-}
+/* 3D mapa: mesta redom kao u sceni */
+const MESTA = [...RUDNICI, TIR], MFOTO = ['kop', 'vesti/13', 'vesti/cerovo', 'vesti/3', 'vesti/livenje'], kratko = id => id === 'tir' ? 'TIR' : ime(id).split(/[（(]/)[0];
+const mkarta = () => { if (rud < 0) return `<p class="uv">${t(MAPA_UI.p)}</p>`; const m = MESTA[rud], b = m.b || [m.v, MAPA_UI.ruda]; return `<div class="mk"><div class="ok">${slika(MFOTO[rud])}</div><div><h3>${ime(m.id)}</h3><p class="br1"><b>${m.b ? t(b[0]) : kaBroj(b[0])}</b> ${t(b[1])}<br><span class="sit">${t(MAPA_UI.per)}</span></p><p>${t(m.t)}</p><a class="dug" href="#${m.id}">${t(MAPA_UI.o)}</a></div></div>`; };
+const mapa = () => { rud = -1; Scena.put = false; return `<section class="rud"><div class="ozn">${MESTA.map((m, i) => `<button data-r="${i}" tabindex="-1" aria-hidden="true">${kratko(m.id)}</button>`).join('')}</div><div class="u"><h2>${t(MAPA_UI.h)}</h2><div class="cip2" role="group" aria-label="${t(F.karta)}">${[-1, 0, 1, 2, 3, 4].map(i => `<button data-r="${i}" aria-pressed="${i < 0}">${i < 0 ? t(MAPA_UI.sve) : kratko(MESTA[i].id)}</button>`).join('')}</div><button class="putb" data-put aria-pressed="false">${t(MAPA_UI.put)}</button><div id="mk" aria-live="polite">${mkarta()}</div><p class="sit">${t(MAPA_UI.n)}</p></div></section>`; };
+const bezKv = x => x.toLowerCase().replace(/đ/g, 'dj').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const pit = l => `<div class="pit">${l.map(p => `<details data-g="${p[0]}"><summary>${t(p[1])}</summary><div><p>${t(p[2])}</p><a href="#${p[3]}">${ime(p[3])}</a></div></details>`).join('')}</div>`;
 const B = {
+  G: () => mapa(),
+  P: l => l ? `<section class="d"><h2>${t(PIT_UI.h)}</h2>${pit(l.map(i => PITANJA[i]))}<p class="svap"><a href="#pitanja">${t(PIT_UI.sva)}</a></p></section>` : `<section class="d"><label for="f-pit" class="trz">${t(PIT_UI.t)}<input id="f-pit" type="search" autocomplete="off"></label><div class="filt" role="group"><button data-pg="" aria-pressed="true">${t(F.svi)}</button>${Object.keys(PIT_UI.g).map(k => `<button data-pg="${k}" aria-pressed="false">${t(PIT_UI.g[k])}</button>`).join('')}</div>${pit(PITANJA)}<p class="uv nemap" role="status" hidden>${t(PIT_UI.nema)}</p></section>`,
   T: (h, p, s) => s ? `<section class="d"><div class="dvo"><div><h2>${t(h)}</h2>${p.map(x => `<p class="uv">${t(x)}</p>`).join('')}</div><div>${slika(s)}</div></div></section>` : `<section class="d"><div class="tk"><h2>${t(h)}</h2><div>${p.map(x => `<p>${t(x)}</p>`).join('')}</div></div></section>`,
   N: (n, k) => `<section class="d met"><div class="br">${n.map(x => `<div><b>${t(x[0])}</b>${t(x[1])}</div>`).join('')}</div>${izv(k || 2)}</section>`,
   F: (s, c) => `<section class="d"><figure>${slika(s, t(c))}<figcaption class="sit">${t(c)}</figcaption></figure></section>`,
@@ -29,7 +30,7 @@ const B = {
   Q: (q, a) => `<section class="d tam"><blockquote><p>${J === 0 ? '„' + t(q) + '“' : '“' + t(q) + '”'}</p><p class="sit">${t(a)}</p></blockquote></section>`,
   C: (p, v, l) => `<section class="d tam"><div class="cta"><h2>${t(p)}</h2><a class="dug" href="#${v}">${t(l)}</a></div></section>`,
   V: (h, l) => `<section class="d"><h2>${t(h)}</h2><div class="vlas" aria-hidden="true">${l.map(x => `<i style="flex:${x[0]}"></i>`).join('')}</div><div class="vlt">${l.map(x => `<div><b>${x[0]}%</b>${t(x[1])}</div>`).join('')}</div></section>`,
-  B: (h, p) => `<section class="d"><h2>${t(h)}</h2><p class="uv">${t(p)}</p><div class="stu">${RUDNICI.map(r => `<a href="#${r.id}"><span>${ime(r.id)}</span><i style="width:${r.v / 20.3 * 100}%"></i><b>${kaBroj(r.v)}</b></a>`).join('')}</div><p class="sit" style="margin-top:28px">${t(UI.izvor)}: ${t(IZV_K)}</p></section><section class="d"><div class="karta"><div><h2>${t(F.karta)}</h2><p class="uv">${t(F.kartaP)}</p><p class="sit" style="margin-top:20px">${t(F.kartaN)}</p></div>${karta()}</div></section>`,
+  B: (h, p) => `<section class="d"><h2>${t(h)}</h2><p class="uv">${t(p)}</p><div class="stu">${RUDNICI.map(r => `<a href="#${r.id}"><span>${ime(r.id)}</span><i style="width:${r.v / 20.3 * 100}%"></i><b>${kaBroj(r.v)}</b></a>`).join('')}</div><p class="sit" style="margin-top:28px">${t(UI.izvor)}: ${t(IZV_K)}</p></section>`,
   M: (h, p) => `<section class="zel">${video()}<div><h2>${t(h)}</h2><p>${t(p)}</p></div></section>`,
   W: () => `<section class="d"><div class="filt" role="group"><button data-k="" aria-pressed="true">${t(F.svi)}</button>${Object.keys(VK).map(k => `<button data-k="${k}" aria-pressed="false">${t(VK[k])}</button>`).join('')}</div><div id="vl">${vesti(VESTI)}</div><p class="sit" style="margin-top:28px">${t(UI.izvor)}: ${t(IZV_K)}</p></section>`,
   K: () => `<section class="d"><div class="kom"><button data-s="-1" aria-label="${t(F.pret)}">←</button><span aria-live="polite">1 / 16</span><button data-s="1" aria-label="${t(F.sled)}">→</button></div><div class="cit" tabindex="0" role="group" aria-label="Kolektiv 2395">${Array.from({ length: 16 }, (_, i) => `<button data-p="${i + 1}" aria-label="${t(F.uvec)} ${i + 1}"><img src="${U(`kolektiv/p${String(i + 1).padStart(2, '0')}.webp`)}" alt="" loading="${i ? 'lazy' : 'eager'}"></button>`).join('')}</div></section>`,
@@ -43,13 +44,13 @@ const B = {
     <button class="dug vel">${t(posao ? FORME.spremiP : FORME.spremi)}</button><div class="got" tabindex="-1" hidden></div></form></div></section>`; },
   X: () => `<section class="d"><div class="map">${MENI.map(m => `<div><h2>${t(m[0])}</h2>${m[1].map(x => `<a href="#${x}">${ime(x)}</a>`).join('')}</div>`).join('')}</div></section>`
 };
-const video = () => tiho ? `<img src="${U('slike/priroda.jpg')}" alt="">` : `<video src="${U('slike/priroda.mp4')}" poster="${U('slike/priroda.jpg')}" muted loop playsinline autoplay preload="none"></video>`;
+const PUSTI = ['Pustite video', 'Play video', '播放视频'], video = () => `<video src="${U('slike/priroda.mp4')}" poster="${U('slike/priroda.jpg')}" muted loop playsinline preload="metadata"></video><button class="pusti" hidden>${t(PUSTI)}</button>`;
 
-let ruta = '', rud = 0, koraci = [], rudEl = null, vis = 0;
+let ruta = '', rud = -1, koraci = [], rudEl = null, vis = 0;
 const redosled = MENI.flatMap(m => m[1]);
 function pocetna() {
   return `<div id="prica">${PRICA.map((p, i) => { const h = i ? 'h2' : 'h1'; return `<section class="korak"><div class="lep" style="--ki:${p.i}"><div><${h}>${t(p.h)}</${h}><p>${t(p.p)}</p></div></div></section>`; }).join('')}</div>
-  <section class="rud"><div class="u"><h2>${t(RUD_UI.h)}</h2><div class="izb">${RUDNICI.map((r, i) => `<button data-r="${i}" aria-pressed="${i === rud}"><strong>${ime(r.id)}</strong><em>${kaBroj(r.v)}</em><span>${t(r.t)}</span><i style="width:${r.v / 20.3 * 100}%"></i></button>`).join('')}</div><p class="sit">${t(RUD_UI.j)}</p><a class="dug" id="rl" href="#${RUDNICI[rud].id}">${t(RUD_UI.o)}</a></div></section>
+  ${mapa()}
   <section class="kam"><div><div><h2>${t(KAMEN.h)}</h2><p>${t(KAMEN.p)}</p><p class="sit">${t(UI.izvor)}: ${t(IZV_K)}</p></div><div class="pl"><canvas aria-hidden="true"></canvas><em>${t(KAMEN.k)}</em></div></div></section>
   <section class="d met"><h2>${t(POC.metH)}</h2><p class="uv">${t(POC.metP)}</p><div class="brm">${METALI.map(m => `<div><b>${t(m[0])}</b>${t(m[1])}</div>`).join('')}</div><p class="sit">${t(UI.izvor)}: ${t(IZV_K)}</p></section>
   <section class="zel">${video()}<div><h2>${t(POC.zelH)}</h2><p>${t(POC.zelP)}</p><a class="dug" href="#zivotna-sredina">${ime('zivotna-sredina')}</a></div></section>
@@ -78,7 +79,7 @@ function prikazi(naVrh = true) {
   const h = location.hash.slice(1), v = /^vest-(\d+)$/.exec(h); ruta = STR[h] ? h : v && VESTI[v[1] - 1] ? h : 'pocetna';
   $('main').innerHTML = ruta === 'pocetna' ? pocetna() : STR[ruta] ? strana(ruta) : vest(v[1] - 1);
   document.title = ruta === 'pocetna' ? 'Serbia Zijin Copper: ' + t(UI.oznaka) : (STR[ruta] ? ime(ruta) : t(VESTI[v[1] - 1].h)) + ' | Serbia Zijin Copper';
-  koraci = $$('.korak'); rudEl = $('.rud'); zatvori(); if (naVrh) scrollTo(0, 0); cv = null; ozivi(); meri(); if (ruta === 'kolektiv') citac(); kartaPrijave();
+  koraci = $$('.korak'); rudEl = $('.rud'); zatvori(); if (naVrh) scrollTo(0, 0); cv = null; ozivi(); videi(); meri(); if (ruta === 'kolektiv') citac(); kartaPrijave();
 }
 const zatvori = () => { $$('.g').forEach(g => { g.classList.remove('o'); $('button', g).setAttribute('aria-expanded', false); }); $('#pun').classList.remove('o'); document.body.style.overflow = ''; const b = $('#ham'); b.setAttribute('aria-expanded', false); b.textContent = t(UI.meni); };
 
@@ -94,10 +95,12 @@ function skrol() {
     koraci.forEach((e, j) => { const o = j === k ? 1 - Math.min(1, m * 2.6) : j === k + 1 ? Math.max(0, m * 2.6 - 1.6) : 0; e.firstElementChild.firstElementChild.style.opacity = o; });
     hud = PRICA[s].cu != null && y < kraj - vis; const uR = y > kraj - vis * .55;
     if (hud) { $$('#hud li').forEach(l => l.classList.toggle('a', +l.dataset.i === s)); const p = A.cu ?? N.cu, q = N.cu ?? A.cu, v = p + (q - p) * m; $('#cu b').textContent = kaBroj(v.toFixed(v < 1 || v > 99 ? 2 : v < 10 ? 1 : 0)) + '%'; }
-    zelja = uR ? { f: RUDNICI[rud].f } : { a: A.f, b: N.f, m, r: Math.sin(x * 2.1) * .24, skrol: true };
+    zelja = uR ? { f: 12 } : { a: A.f, b: N.f, m, r: Math.sin(x * 2.1) * .24, skrol: true };
     if (uR) { b = '#dfe0db'; i = '#17201e'; } sakrij = y > rudEl.offsetTop + rudEl.offsetHeight;
   } else if (STR[ruta]) { const s = STR[ruta]; [b, i] = s.c; zelja = { f: s.o }; sakrij = y > vis * 1.1; }
   else { b = '#f4f3ef'; i = '#17201e'; sakrij = true; }
+  if (ruta !== 'pocetna' && rudEl) { const q = rudEl.getBoundingClientRect(); if (q.top < vis && q.bottom > 0) { sakrij = false; zelja = { f: 12 }; b = '#dfe0db'; i = '#17201e'; } }
+  if (zelja.f === 12) zelja.f = rud < 0 ? 12 : 13 + rud;
   if (sakrij) { b = '#f4f3ef'; i = '#17201e'; }
   koren.style.setProperty('--b', b); koren.style.setProperty('--i', i); $('#hud').classList.toggle('x', !hud);
 }
@@ -107,9 +110,23 @@ Scena.koji = now => {
   const cilj = zelja.skrol ? (zelja.m > .5 ? zelja.b : zelja.a) : zelja.f, gotovo = now - an.t > TR;
   if (!uvod) { uvod = true; if (!tiho) { TR = 2600; an = { a: cilj === 5 ? 10 : 5, b: cilj, t: now }; setTimeout(() => TR = 1500, 2700); } return { a: an.a, b: an.b, m: 0 }; } // uvod: znak se raspada u prvi prizor
   if (zelja.skrol && gotovo && (an.b === zelja.a || an.b === zelja.b)) { an.b = cilj; an.a = cilj; return zelja; }
-  if (cilj !== an.b && (gotovo || !zelja.skrol)) an = { a: gotovo || (now - an.t) / TR > .5 ? an.b : an.a, b: cilj, t: now };
+  if (cilj > 11 && an.b > 11) an = { ...an, a: gotovo ? cilj : an.a, b: cilj };
+  else if (cilj !== an.b && (gotovo || !zelja.skrol)) an = { a: gotovo || (now - an.t) / TR > .5 ? an.b : an.a, b: cilj, t: now };
   return { a: an.a, b: an.b, m: Math.min(1, (now - an.t) / TR), r: zelja.r || 0 };
 };
+/* video kreće čim uđe u ekran; ako ga telefon odbije, pojavi se dugme, a prvi dodir ga ponovo pokreće */
+let vidp = null;
+function videi() {
+  if (vidp) vidp.disconnect(); const l = $$('.zel video'); if (!l.length) return;
+  const pusti = v => { v.muted = true; v.defaultMuted = true; const p = v.play(); if (p) p.then(() => v.nextElementSibling.hidden = true, e => { if (e.name !== 'AbortError') v.nextElementSibling.hidden = false; }); };
+  l.forEach(v => { v.nextElementSibling.onclick = () => { v.dataset.rucno = 1; pusti(v); }; if (tiho) v.nextElementSibling.hidden = false; });
+  vidp = new IntersectionObserver(x => x.forEach(({ target: v, isIntersecting: o }) => { v.dataset.u = o ? 1 : ''; if (!o) v.pause(); else if (!tiho || v.dataset.rucno) pusti(v); }), { rootMargin: '200px 0px' }); l.forEach(v => vidp.observe(v));
+  videi.jos = () => l.forEach(v => v.isConnected && v.dataset.u && v.paused && !tiho && pusti(v));
+}
+addEventListener('touchend', () => videi.jos && videi.jos(), { passive: true });
+Scena.oznake = p => { const o = $('.ozn'); if (!o) return; const q = rudEl.getBoundingClientRect(), uz = innerWidth < 760, v = !!p && (uz ? q.top > -90 && q.top < innerHeight * .3 : q.top < innerHeight * .3 && q.bottom > innerHeight * .75); o.classList.toggle('v', v); if (v) [...o.children].forEach((e, i) => { e.style.transform = `translate(${p[i][0].toFixed(1)}px,${p[i][1].toFixed(1)}px)`; e.classList.toggle('iz', i === rud); e.hidden = p[i][1] < (uz ? 118 : 134) || p[i][1] > innerHeight * (uz ? .56 : .97) || p[i][0] < (uz ? 10 : 520) || p[i][0] > innerWidth - 20; }); };
+function pretraga() { const z = bezKv($('#f-pit').value.trim()), g = $('[data-pg][aria-pressed=true]').dataset.pg; let n = 0; $$('.pit details').forEach(d => { d.hidden = (g && d.dataset.g !== g) || !bezKv(d.textContent).includes(z); if (!d.hidden) n++; }); $('.nemap').hidden = !!n; }
+document.addEventListener('input', e => { if (e.target.id === 'f-pit') pretraga(); });
 function citac() {
   const c = $('.cit'), [l, d] = $$('.kom button'), s = $('.kom span'), sir = () => c.children[1].offsetLeft - c.children[0].offsetLeft; let n = 0;
   const stanje = () => { n = c.scrollLeft + c.clientWidth >= c.scrollWidth - 4 ? 15 : Math.min(15, Math.round(c.scrollLeft / sir())); s.textContent = `${n + 1} / 16`; l.disabled = !n; d.disabled = n === 15; };
@@ -123,7 +140,9 @@ document.addEventListener('click', e => {
   if (b = q('#ham')) { const o = $('#pun').classList.contains('o'); zatvori(); if (!o) { $('#pun').classList.add('o'); document.body.style.overflow = 'hidden'; b.setAttribute('aria-expanded', true); b.textContent = t(UI.zatvori); } }
   else if (b = q('[data-j]')) { J = +b.dataset.j; try { localStorage.setItem('jezik', ['sr', 'en', 'zh'][J]); } catch (x) {} const y = scrollY; okvir(); prikazi(false); scrollTo(0, y); }
   else if (b = q('[data-kor]')) scrollTo({ top: b.dataset.kor * visKor + 2, behavior: tiho ? 'auto' : 'smooth' });
-  else if (b = q('[data-r]')) { rud = +b.dataset.r; $$('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#rl').href = '#' + RUDNICI[rud].id; if (innerWidth < 760 && rudEl.getBoundingClientRect().top < -40) scrollTo({ top: rudEl.offsetTop, behavior: tiho ? 'auto' : 'smooth' }); skrol(); }
+  else if (b = q('[data-r]')) { rud = +b.dataset.r; $$('.cip2 [data-r]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.r === rud)); $('#mk').innerHTML = mkarta(); if (innerWidth < 760 && rudEl.getBoundingClientRect().top < -40) scrollTo({ top: rudEl.offsetTop, behavior: tiho ? 'auto' : 'smooth' }); skrol(); }
+  else if (b = q('[data-put]')) { Scena.put = !Scena.put; b.setAttribute('aria-pressed', Scena.put); b.textContent = t(Scena.put ? MAPA_UI.putS : MAPA_UI.put); if (Scena.put) $('.cip2 [data-r="-1"]').click(); }
+  else if (b = q('[data-pg]')) { $$('[data-pg]').forEach(x => x.setAttribute('aria-pressed', x === b)); pretraga(); }
   else if (b = q('[data-k]')) { $$('[data-k]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#vl').innerHTML = vesti(VESTI.filter(v => !b.dataset.k || v.k === b.dataset.k)); }
   else if (b = q('[data-p]')) { const d = $('dialog'); d.innerHTML = `<button class="zat">${t(UI.zatvori)}</button><img src="${U(`kolektiv/p${b.dataset.p.padStart(2, '0')}.webp`)}" alt="Kolektiv 2395, ${b.dataset.p}">`; d.showModal(); }
   else if (q('.zat')) $('dialog').close();
@@ -166,7 +185,7 @@ function broji(b) {
   const c = b.textContent, m = /\d[\d.,]*\d|\d/.exec(c); if (!m) return; const o = m[0], cif = o.replace(/\D/g, ''), mali = cif.length < 5, t0 = performance.now(); b.setAttribute('aria-label', c); b.style.minWidth = b.offsetWidth + 'px';
   const kor = n => { const k = Math.min(1, (n - t0) / 1500), v = String(Math.round(+cif * (1 - Math.pow(1 - k, 4)))).padStart(mali ? cif.length : 1, '0'); let r = '', i = v.length - 1; for (let j = o.length - 1; j >= 0 && i >= 0; j--) r = (/\d/.test(o[j]) ? v[i--] : o[j]) + r; b.textContent = k < 1 ? c.replace(o, r) : c; if (k < 1 && b.isConnected) requestAnimationFrame(kor); }; requestAnimationFrame(kor);
 }
-function ozivi() { if (!posm) return; posm.disconnect(); $$('.d>h2,.d>.uv,.vl>a,.red>li,.lin>li,.br>div,.brm>div,.dvo>*,.tk>*,.cta>*,.stu>a,.vlas,figure,blockquote,.zel>div,.karta>*,.kart').forEach((e, i) => { e.classList.add('x'); const r = [...e.parentNode.children].indexOf(e) % 4; e.style.transitionDelay = r * 80 + 'ms'; posm.observe(e); }); }
+function ozivi() { if (!posm) return; posm.disconnect(); $$('.d>h2,.d>.uv,.vl>a,.red>li,.lin>li,.br>div,.brm>div,.dvo>*,.tk>*,.cta>*,.stu>a,.vlas,figure,blockquote,.zel>div,.pit>details,.kart').forEach((e, i) => { e.classList.add('x'); const r = [...e.parentNode.children].indexOf(e) % 4; e.style.transitionDelay = r * 80 + 'ms'; posm.observe(e); }); }
 addEventListener('keydown', e => { if (e.key === 'Escape') zatvori(); });
 addEventListener('hashchange', () => { if (location.hash !== '#sadrzaj') { prikazi(); $('main').focus({ preventScroll: true }); } });
 addEventListener('scroll', skrol, { passive: true }); addEventListener('resize', () => { if (Math.abs(innerHeight - vis) > 130 || !koraci[0] || koraci[0].offsetHeight !== visKor) meri(); });
