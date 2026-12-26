@@ -8,8 +8,9 @@ const F = { ime: ['Ime i prezime', 'Full name', '姓名'], opc: [' (nije obavezn
 const izv = k => k ? `<p class="sit">${t(k === 1 ? ['Januar–oktobar 2026.', 'January–October 2026.', '2026年1月至10月。']: '')} ${t(UI.izvor)}: ${t(k === 1 ? IZV_K : IZV_S)}</p>` : '';
 const ime = id => t(STR[id].n), kaBroj = v => J ? v : String(v).replace('.', ',');
 const slika = (s, a = '') => `<img src="${U(`slike/${s}.jpg`)}" alt="${a}" loading="lazy">`;
-// prva vest je velika, ostale su kartice; fotografije su iz „Kolektiva“
-const kartica = (v, g) => { const n = VESTI.indexOf(v) + 1; return `<a class="${g ? 'gl' : 'ka'}" href="#vest-${n}"><div class="ok">${slika('vesti/' + n)}</div><div><span class="sit">${t(VK[v.k])}</span><strong>${t(v.h)}</strong>${g ? `<p>${t(v.p[0])}</p>` : ''}</div></a>`; };
+// prva vest je velika, ostale su kratke; tekst i slike su sa zvaničnog sajta kompanije
+const dan = d => new Intl.DateTimeFormat(['sr-Latn-RS', 'en-GB', 'zh-CN'][J], { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6)));
+const kartica = (v, g) => { const n = VESTI.indexOf(v) + 1; return `<a class="${g ? 'gl' : 'ka'}" href="#vest-${n}"><div class="ok">${slika(`v/${n}${g ? '' : 'm'}`)}</div><div><span class="sit">${t(VK[v.k])}<i>${dan(v.d)}</i></span><strong>${t(v.h)}</strong>${g ? `<p>${t(v.uv)}</p>` : ''}</div></a>`; };
 const vesti = (L, g = true) => `<div class="vl">${L.map((v, i) => kartica(v, g && !i)).join('')}</div>`;
 
 /* 3D mapa: mesta redom kao u sceni */
@@ -32,7 +33,7 @@ const B = {
   V: (h, l) => `<section class="d"><h2>${t(h)}</h2><div class="vlas" aria-hidden="true">${l.map(x => `<i style="flex:${x[0]}"></i>`).join('')}</div><div class="vlt">${l.map(x => `<div><b>${x[0]}%</b>${t(x[1])}</div>`).join('')}</div></section>`,
   B: (h, p) => `<section class="d"><h2>${t(h)}</h2><p class="uv">${t(p)}</p><div class="stu">${RUDNICI.map(r => `<a href="#${r.id}"><span>${ime(r.id)}</span><i style="width:${r.v / 20.3 * 100}%"></i><b>${kaBroj(r.v)}</b></a>`).join('')}</div><p class="sit" style="margin-top:28px">${t(UI.izvor)}: ${t(IZV_K)}</p></section>`,
   M: (h, p) => `<section class="zel">${video()}<div><h2>${t(h)}</h2><p>${t(p)}</p></div></section>`,
-  W: () => `<section class="d"><div class="filt" role="group"><button data-k="" aria-pressed="true">${t(F.svi)}</button>${Object.keys(VK).map(k => `<button data-k="${k}" aria-pressed="false">${t(VK[k])}</button>`).join('')}</div><div id="vl">${vesti(VESTI)}</div><p class="sit" style="margin-top:28px">${t(UI.izvor)}: ${t(IZV_K)}</p></section>`,
+  W: () => `<section class="d"><div class="filt" role="group"><button data-k="" aria-pressed="true">${t(F.svi)}</button>${Object.keys(VK).map(k => `<button data-k="${k}" aria-pressed="false">${t(VK[k])}</button>`).join('')}</div><div id="vl">${vesti(VESTI)}</div><p class="sit" style="margin-top:28px">${t(UI.izvor)}: ${t(IZV_V)}</p></section>`,
   K: () => `<section class="d"><div class="kom"><button data-s="-1" aria-label="${t(F.pret)}">←</button><span aria-live="polite">1 / 16</span><button data-s="1" aria-label="${t(F.sled)}">→</button></div><div class="cit" tabindex="0" role="group" aria-label="Kolektiv 2395">${Array.from({ length: 16 }, (_, i) => `<button data-p="${i + 1}" aria-label="${t(F.uvec)} ${i + 1}"><img src="${U(`kolektiv/p${String(i + 1).padStart(2, '0')}.webp`)}" alt="" loading="${i ? 'lazy' : 'eager'}"></button>`).join('')}</div></section>`,
   O: (v, h, m) => {
     const posao = v === 'posao', zalba = v === 'zalba', op = ` <small>${t(FORME.ops)}</small>`, izb = (n, l, naslov) => `<fieldset><legend>${t(naslov)}</legend><div class="cip">${l.map((x, i) => `<label for="f-${n}-${i}"><input type="radio" id="f-${n}-${i}" name="${n}" value="${t(x)}"${i ? '' : ' checked'}><span>${t(x)}</span></label>`).join('')}</div></fieldset>`;
@@ -54,17 +55,18 @@ function pocetna() {
   <section class="kam"><div><div><h2>${t(KAMEN.h)}</h2><p>${t(KAMEN.p)}</p><p class="sit">${t(UI.izvor)}: ${t(IZV_K)}</p></div><div class="pl"><canvas aria-hidden="true"></canvas><em>${t(KAMEN.k)}</em></div></div></section>
   <section class="d met"><h2>${t(POC.metH)}</h2><p class="uv">${t(POC.metP)}</p><div class="brm">${METALI.map(m => `<div><b>${t(m[0])}</b>${t(m[1])}</div>`).join('')}</div><p class="sit">${t(UI.izvor)}: ${t(IZV_K)}</p></section>
   <section class="zel">${video()}<div><h2>${t(POC.zelH)}</h2><p>${t(POC.zelP)}</p><a class="dug" href="#zivotna-sredina">${ime('zivotna-sredina')}</a></div></section>
-  <section class="d"><h2>${t(POC.vesH)}</h2>${vesti([VESTI[0], VESTI[1], VESTI[5], VESTI[7]])}<a class="dug" href="#vesti">${t(UI.nazad)}</a></section>
+  <section class="d"><h2>${t(POC.vesH)}</h2>${vesti(VESTI.slice(0, 4))}<a class="dug" href="#vesti">${t(UI.nazad)}</a></section>
   <section class="d top"><div class="dvo"><div><h2>${t(POC.kolH)}</h2><p class="uv">${t(POC.kolP)}</p><a class="dug" href="#kolektiv">${t(POC.kolB)}</a></div><div class="lep3"><a href="#kolektiv" aria-label="${t(POC.kolB)}"><img src="${U('kolektiv/p01.webp')}" alt="" width="1100" height="1539" loading="lazy"><img src="${U('kolektiv/p02.webp')}" alt="" loading="lazy"><img src="${U('kolektiv/p03.webp')}" alt="" loading="lazy"></a></div></div></section>
   <section class="d tam"><div class="cta"><div><h2>${t(POC.karH)}</h2><p class="uv">${t(POC.karP)}</p></div><a class="dug" href="#poslovi">${t(POC.karB)}</a></div></section>`;
 }
 function strana(id) {
   const s = STR[id], g = MENI.find(m => m[1].includes(id)), n = redosled[(redosled.indexOf(id) + 1) % redosled.length];
-  return `<div class="str"><section class="nas"><div>${g ? `<span class="gr">${t(g[0])}</span>` : ''}<h1>${t(s.n)}</h1><p>${t(s.l)}</p></div></section>${s.d.map(([k, ...a]) => B[k](...a)).join('')}<section class="d top" style="padding-block:60px"><a class="dalje" href="#${n}">${t(UI.dalje)}<strong>${ime(n)}</strong></a></section></div>`;
+  return `<div class="str"><section class="nas${id === 'vesti' ? ' niz' : ''}"><div>${g ? `<span class="gr">${t(g[0])}</span>` : ''}<h1>${t(s.n)}</h1><p>${t(s.l)}</p></div></section>${s.d.map(([k, ...a]) => B[k](...a)).join('')}<section class="d top" style="padding-block:60px"><a class="dalje" href="#${n}">${t(UI.dalje)}<strong>${ime(n)}</strong></a></section></div>`;
 }
 function vest(i) {
   const v = VESTI[i];
-  return `<article class="d vrh"><a href="#vesti">${t(UI.nazad)}</a><h1>${t(v.h)}</h1><div class="cla"><div class="ok">${slika('vesti/' + (i + 1))}</div><div>${v.p.map(x => `<p>${t(x)}</p>`).join('')}<p class="sit">${t(VD)} · ${t(UI.izvor)}: ${t(IZV_K).replace(/\.$/, '')}${J === 1 ? ', page ' + v.s : J ? '，第' + v.s + '版' : ', strana ' + v.s}</p></div></div></article><section class="d"><h2>${t(['Još vesti', 'More news', '更多新闻'])}</h2>${vesti([1, 2, 3].map(j => VESTI[(i + j) % VESTI.length]), false)}</section>`;
+  const e = J ? 1 : 0, deo = x => x[0] === 'h' ? `<h2>${x[1]}</h2>` : x[0] === 'q' ? `<blockquote><p>${x[1]}</p></blockquote>` : x[0] === 's' ? `<img src="${U(`slike/v/${i + 1}-${x[1]}.jpg`)}" alt="" loading="lazy" style="aspect-ratio:${x[2]}"${x[2] < 1 ? ' class="us"' : ''}>` : `<p>${x[1]}</p>`;
+  return `<article class="d vrh cl"><a href="#vesti">${t(UI.nazad)}</a><h1>${t(v.h)}</h1><p class="sit">${t(VK[v.k])} · ${dan(v.d)}</p><div class="ok">${slika('v/' + (i + 1))}</div><div class="tx"><p class="uv">${t(v.uv)}</p>${J === 2 ? `<p class="sit">${VZH[2]}</p>` : ''}<div${J === 2 ? ' lang="en"' : ''}>${v.b[e].map(deo).join('')}</div><p class="sit">${t(UI.izvor)}: Serbia Zijin Copper, ${t(IZV_V)}. <a href="https://zijinbor.com/#/detail?key=${v.id[e]}" target="_blank" rel="noopener">${t(VPUN)}</a></p></div></article><section class="d"><h2>${t(['Još vesti', 'More news', '更多新闻'])}</h2>${vesti([1, 2, 3].map(j => VESTI[(i + j) % VESTI.length]), false)}</section>`;
 }
 function okvir() {
   koren.lang = KOD[J]; const jez = `<div class="jez" role="group" aria-label="${t(UI.jezik)}">${['SR', 'EN', '中文'].map((x, i) => `<button data-j="${i}" lang="${KOD[i]}" aria-pressed="${i === J}">${x}</button>`).join('')}</div>`;
